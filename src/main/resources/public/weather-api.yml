@@ -28,64 +28,6 @@ tags:
     x-displayName: overview
     description: Available locations with latest weather.
 
-  - name: location_dto
-    x-displayName: LocationElement
-    description: |
-      Element of the LocationResponse
-      <SchemaDefinition schemaRef="#/components/schemas/LocationDto" />
-  - name: location_response
-    x-displayName: LocationResponse
-    description: |
-      Container for multiple LocationDto elements
-      <SchemaDefinition schemaRef="#/components/schemas/LocationResponse" />
-
-  - name: weather_dto
-    x-displayName: WeatherElement
-    description: |
-      Element of the WeatherResponse
-      <SchemaDefinition schemaRef="#/components/schemas/WeatherDto" />
-  - name: weather_response
-    x-displayName: WeatherResponse
-    description: |
-      Container for multiple WeatherDto elements
-      <SchemaDefinition schemaRef="#/components/schemas/WeatherResponse" />
-
-  - name: overview_dto
-    x-displayName: OverviewElement
-    description: |
-      Element of the OverviewResponse
-      <SchemaDefinition schemaRef="#/components/schemas/OverviewDto" />
-  - name: overview_response
-    x-displayName: OverviewResponse
-    description: |
-      Container for multiple OverviewDto elements
-      <SchemaDefinition schemaRef="#/components/schemas/OverviewResponse" />
-
-  - name: problem_details
-    x-displayName: ProblemDetails
-    description: |
-      RFC ProblemDetails
-      <SchemaDefinition schemaRef="#/components/schemas/ProblemDetails" />
-
-
-x-tagGroups:
-  - name: Resources
-    tags:
-      - locations_resource
-      - weather_resource
-      - overview_resource
-  - name: Response Models
-    tags:
-      - location_response
-      - weather_response
-      - overview_response
-      - problem_details
-  - name: Response elements
-    tags:
-      - location_dto
-      - weather_dto
-      - overview_dto
-
 paths:
   /locations:
     get:

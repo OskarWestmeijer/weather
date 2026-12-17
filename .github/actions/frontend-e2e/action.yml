@@ -26,13 +26,13 @@ runs:
       uses: actions/cache@v4
       with:
         path: ~/.cache/ms-playwright
-        key: playwright-browsers-${{ runner.os }}-${{ hashFiles('package-lock.json', 'yarn.lock', 'pnpm-lock.yaml') }}
+        key: playwright-chromium-${{ runner.os }}-${{ hashFiles(format('{0}/package-lock.json', inputs.frontend-directory)) }}
         restore-keys: |
-          playwright-browsers-${{ runner.os }}-
+          playwright-chromium-${{ runner.os }}-
 
     - name: Install Playwright Browsers
       working-directory: ${{ inputs.frontend-directory }}
-      run: npx playwright install --with-deps
+      run: npx playwright install --with-deps chromium
       shell: bash
 
     - name: Run Playwright tests
