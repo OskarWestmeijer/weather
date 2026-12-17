@@ -21,6 +21,10 @@ jobs:
     environment: oskar-westmeijer-environment
     if: github.ref == 'refs/heads/main'
     steps:
+      # GitHub never shows the runner's public IP; log it to match against the server's
+      # firewall/CrowdSec decisions when the SSH connection fails. Every job gets a new runner.
+      - name: Show runner public IP
+        run: echo "Runner public IP: $(curl -fsS -m 10 https://checkip.amazonaws.com)"
       - name: Deploy via SSH
         uses: appleboy/ssh-action@v1.2.5
         with:
