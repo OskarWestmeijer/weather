@@ -30,11 +30,11 @@ jobs:
           node: ${{ env.NODE_VERSION }}
 
 
-  frontend-e2e:
+  frontend-ui-test:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: ./.github/actions/frontend-e2e
+      - uses: ./.github/actions/frontend-ui-test
         with:
           frontend-directory: frontend
           node: ${{ env.NODE_VERSION }}
@@ -47,7 +47,7 @@ jobs:
       security-events: write
 
   release-backend-docker-image:
-    needs: [ backend-build-and-test, frontend-build-and-test, frontend-e2e ]
+    needs: [ backend-build-and-test, frontend-build-and-test, frontend-ui-test ]
     runs-on: ubuntu-latest
     environment: oskar-westmeijer-environment
     if: github.ref == 'refs/heads/main'
@@ -79,7 +79,7 @@ jobs:
           tags: ${{ steps.meta.outputs.tags }}
 
   release-frontend-docker-image:
-    needs: [ backend-build-and-test, frontend-build-and-test, frontend-e2e ]
+    needs: [ backend-build-and-test, frontend-build-and-test, frontend-ui-test ]
     runs-on: ubuntu-latest
     environment: oskar-westmeijer-environment
     if: github.ref == 'refs/heads/main'

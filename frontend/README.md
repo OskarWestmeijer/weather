@@ -20,9 +20,9 @@ npm install
 npm run test:unit
 ```
 
-### Playwright e2e tests
+### Playwright UI tests
 
-E2e tests run against a local [WireMock](https://wiremock.org) instance instead of the real
+UI tests (`ui-tests/*.ui.ts`, Chromium only) run against a local [WireMock](https://wiremock.org) instance instead of the real
 backend (mappings/fixtures in `wiremock/`), so they need Docker/Podman available. Playwright's
 config (`playwright.config.ts`) starts WireMock via `docker compose up` and builds/serves the app
 automatically — no manual setup needed beyond having Docker running.
@@ -44,8 +44,8 @@ distrobox create \
 
 ```bash
 distrobox enter ubuntu
-npx playwright install --with-deps
-npm run test:e2e
+npx playwright install --with-deps chromium
+npm run test:ui
 distrobox stop ubuntu
 ```
 

@@ -13,8 +13,8 @@
 		"lint": "prettier --check . && eslint .",
 		"format": "prettier --write .",
 		"test:unit": "vitest",
-		"test": "npm run test:unit -- --run && npm run test:e2e",
-		"test:e2e": "playwright install chromium && playwright test"
+		"test": "npm run test:unit -- --run && npm run test:ui",
+		"test:ui": "playwright install chromium && playwright test"
 	},
 	"devDependencies": {
 		"@eslint/js": "^10.0.1",

@@ -1,5 +1,5 @@
-name: frontend-e2e
-description: 'frontend-e2e'
+name: frontend-ui-test
+description: 'Playwright UI tests of the frontend build against a WireMock-mocked API'
 inputs:
   frontend-directory:
     description: Frontend directory from project root
@@ -35,9 +35,9 @@ runs:
       run: npx playwright install --with-deps chromium
       shell: bash
 
-    - name: Run Playwright tests
+    - name: Run Playwright UI tests
       working-directory: ${{ inputs.frontend-directory }}
-      run: npm run test:e2e
+      run: npm run test:ui
       shell: bash
 
     - uses: actions/upload-artifact@v4

@@ -106,8 +106,8 @@ npm run check            # svelte-kit sync + svelte-check (type checking)
 npm run lint              # prettier --check + eslint
 npm run format             # prettier --write
 npm run test:unit          # vitest
-npm run test:e2e            # playwright install + playwright test
-npm run test                # vitest run + playwright e2e
+npm run test:ui             # playwright install chromium + playwright test (UI tests)
+npm run test                # vitest run + playwright UI tests
 ```
 
 - Uses Svelte 5 runes mode (forced via `vite.config.ts` `compilerOptions.runes`, except inside
@@ -125,7 +125,7 @@ npm run test                # vitest run + playwright e2e
 - Data loading happens in SvelteKit `+page.ts` loaders (`PageLoad`), which call the backend API
   directly via `src/lib/api-client.ts` — there is no separate frontend backend-for-frontend layer.
   The API base URL is `import.meta.env.VITE_API_BASE_URL`, falling back to the production API —
-  e2e tests override it to point at the local WireMock instance (see below).
+  UI tests override it to point at the local WireMock instance (see below).
 - Svelte 5.25+'s **writable `$derived`** is used in `details/+page.svelte` for state that should
   both track a prop and be locally overridable (e.g. `selected`, `weather`) — e.g.
   `let weather = $derived(page.data.weather ?? null)`, then later reassigned directly in an event
@@ -139,8 +139,10 @@ npm run test                # vitest run + playwright e2e
   Route-loader test files are named `page-load.test.ts`, not `+page.test.ts` — a `+`-prefixed
   filename gets flagged by the SvelteKit Vite plugin as a reserved name even for non-route
   suffixes.
-- E2e tests (Playwright): files matching `**/*.e2e.{ts,js}` under `frontend/e2e/`. These run
-  against a **real local WireMock instance**, not browser-level `page.route()` mocking — the app
+- UI tests (Playwright, Chromium only; CI job `frontend-ui-test`): files matching
+  `**/*.ui.{ts,js}` under `frontend/ui-tests/`. Deliberately not called e2e — the backend never
+  runs; the built frontend is tested against a **real local WireMock instance** that mocks the REST
+  API, not browser-level `page.route()` mocking — the app
   build/preview can execute `load()` outside the browser's network stack in ways Playwright can't
   intercept, so route-mocking silently doesn't work here. `playwright.config.ts` defines two
   `webServer` entries: one starts WireMock via `docker compose up` (config/fixtures in
@@ -148,7 +150,13 @@ npm run test                # vitest run + playwright e2e
   builds and previews the app with `VITE_API_BASE_URL` pointed at it. Requires Docker/Podman with
   compose support; on rootless podman the wiremock volume mount needs the `:Z` SELinux relabel
   suffix in `frontend/docker-compose.yml` or the mappings silently fail to load (mappings list
-  comes back empty, every request 404s).
+  comes back empty, every request 404s). Tests import `test`/`expect` from
+  `ui-tests/fixtures.ts`, which aborts every non-localhost request (Umami, map tiles): a hanging
+  third-party host blocks the `load` event and times out every `page.goto` on GitHub runners.
+  A test opts a host back in with `test.use({ allowedHosts: [...] })` — only `redoc.ui.ts` does,
+  for `cdn.redoc.ly`: it checks the backend's API docs page (`src/main/resources/public/index.html`,
+  served by a third `webServer`, `ui-tests/serve-api-docs.mjs`, so no Spring Boot needed) actually
+  renders with the pinned Redoc CDN bundle — an unpinned `latest` once left that page blank.
 
 ## Deployment
 
@@ -158,6 +166,12 @@ calls `deploy.yml`, which SSHes to the host and runs
 back — `image_tag` defaults to `latest`, any `sha-<commit-sha>` works instead, and `cprod.yml`
 resolves it through `${WEATHER_IMAGE_TAG:-latest}`. Needs `SSH_HOST`, `SSH_USER` and
 `SSH_PRIVATE_KEY` in the `oskar-westmeijer-environment`.
+
+After the deploy job, `deploy.yml`'s `smoke-test` job runs `.github/scripts/smoke-test.sh` against
+the live frontend and API (SPA shell on `/` and `/details`, non-empty `/locations` and `/overview`,
+CORS header). Each check retries every 5s for up to 60s before failing (`SMOKE_TIMEOUT`,
+`SMOKE_INTERVAL`); it can be run locally as-is. It uses curl, not a browser. A failure doesn't
+roll back automatically — dispatch `deploy.yml` with the previous `sha-…` tag.
 
 `deploy.sh` recreates the `cprod.yml` containers (the prod compose file — dev
 `docker-compose.yml` is only Postgres + Wiremock), then restarts `reverse-proxy`, which resolves

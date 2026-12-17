@@ -32,3 +32,11 @@ jobs:
             cd /deployments/weather
             git pull
             ./deploy.sh ${{ inputs.image_tag }}
+
+  smoke-test:
+    needs: deploy
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Smoke test live system (retries for up to 60s)
+        run: ./.github/scripts/smoke-test.sh https://weather.oskar-westmeijer.com https://api.weather.oskar-westmeijer.com
