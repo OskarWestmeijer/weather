@@ -167,7 +167,9 @@ back — `image_tag` defaults to `latest`, any `sha-<commit-sha>` works instead,
 resolves it through `${WEATHER_IMAGE_TAG:-latest}`. Needs `SSH_HOST`, `SSH_USER` and
 `SSH_PRIVATE_KEY` in the `oskar-westmeijer-environment`.
 
-After the deploy job, `deploy.yml`'s `smoke-test` job runs `.github/scripts/smoke-test.sh` against
+The deploy job first logs the runner's public IP, then after the SSH step runs
+`.github/scripts/smoke-test.sh` — in the same job on purpose (same runner IP; the server's firewall
+blocks some GitHub runner IPs, so a separate job could false-alarm) — against
 the live frontend and API (SPA shell on `/` and `/details`, non-empty `/locations` and `/overview`,
 CORS header). Each check retries every 5s for up to 60s before failing (`SMOKE_TIMEOUT`,
 `SMOKE_INTERVAL`); it can be run locally as-is. It uses curl, not a browser. A failure doesn't
