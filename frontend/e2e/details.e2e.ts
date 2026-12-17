@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures';
 
 test('shows weather details for the first location by default', async ({ page }) => {
 	await page.goto('/details');
