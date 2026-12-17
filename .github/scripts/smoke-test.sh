@@ -17,8 +17,11 @@ DEADLINE=$((SECONDS + TIMEOUT))
 
 # The SvelteKit SPA shell references its hashed bundles under _app/immutable/.
 # Seeing it on /details proves nginx's SPA fallback (try_files ... /index.html) is active.
+# (Body is captured first: piping curl into grep -q would kill curl with SIGPIPE on the
+# first match, and pipefail would turn that into a failed check.)
 check_spa_shell() {
-	curl -fsS -m 10 "$1" | grep -q '_app/immutable/'
+	local body
+	body=$(curl -fsS -m 10 "$1") && grep -q '_app/immutable/' <<<"$body"
 }
 
 # Endpoint answers 200 with a non-empty JSON array under the given key.
@@ -28,8 +31,9 @@ check_api_list() {
 
 # Browsers enforce CORS, curl doesn't: assert the header the frontend relies on.
 check_cors() {
-	curl -fsS -m 10 -o /dev/null -D - -H "Origin: $FRONTEND_URL" "$1" |
-		grep -qiE '^access-control-allow-origin: (\*|'"$FRONTEND_URL"')'
+	local headers
+	headers=$(curl -fsS -m 10 -o /dev/null -D - -H "Origin: $FRONTEND_URL" "$1") &&
+		grep -qiE '^access-control-allow-origin: (\*|'"$FRONTEND_URL"')' <<<"$headers"
 }
 
 run_check() {
